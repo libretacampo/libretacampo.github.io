@@ -74,6 +74,8 @@ nav button.add{color:#fff}nav button.add span.ic{background:var(--green);border-
 .toast button{min-height:36px;padding:4px 10px;background:none;color:var(--wheat);border:0}
 .tbl{width:100%;border-collapse:collapse;font-size:15px}.tbl td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:middle}.tbl input,.tbl select{min-height:40px;padding:6px 8px;font-size:16px}
 .scroll{overflow-x:auto}
+.install{display:grid;gap:10px;background:color-mix(in srgb,var(--wheat) 22%,var(--bg));border:2px solid var(--wheat);border-radius:14px;padding:14px;margin-bottom:8px}
+.install .link{justify-self:center}
 .empty{padding:24px;text-align:center;color:var(--mute);background:var(--soft);border-radius:14px}
 @media (prefers-reduced-motion:no-preference){.flash{animation:fl .6s ease}@keyframes fl{from{opacity:.4;transform:scale(.97)}to{opacity:1;transform:none}}}
 </style>
@@ -98,8 +100,8 @@ nav button.add{color:#fff}nav button.add span.ic{background:var(--green);border-
 <script>
 {
 const KEY='libreta-contratista-v1';
-const UNITS=['Peso','Dólar','Litro de gasoil','Quintal de trigo','Quintal de soja','Quintal de maíz','Kg de novillo'];
-const UNIT_SHORT={'Peso':'pesos','Dólar':'USD','Litro de gasoil':'litros de gasoil','Quintal de trigo':'qq de trigo','Quintal de soja':'qq de soja','Quintal de maíz':'qq de maíz','Kg de novillo':'kg de novillo'};
+const UNITS=['Peso','Dólar','Litro de gasoil','Quintal de trigo','Quintal de soja','Quintal de maíz','Kg de novillo','Kg de ternero'];
+const UNIT_SHORT={'Peso':'pesos','Dólar':'USD','Litro de gasoil':'litros de gasoil','Quintal de trigo':'qq de trigo','Quintal de soja':'qq de soja','Quintal de maíz':'qq de maíz','Kg de novillo':'kg de novillo','Kg de ternero':'kg de ternero'};
 const uid=()=>Math.random().toString(36).slice(2,9);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function seed(){
@@ -107,14 +109,14 @@ function seed(){
   const by=n=>L.find(x=>x.n===n).id;
   const C=[{id:uid(),n:'Juan Pérez',tel:''},{id:uid(),n:'María Gómez',tel:''},{id:uid(),n:'Estancia El Ombú',tel:''}];
   const T=[['2026-12-10',0,'Cosecha trigo','Lote 4',85,32],['2026-12-12',0,'Rollos','La Esperanza',120,0],['2026-12-15',1,'Fumigación','Lote 2',150,0],['2026-12-18',2,'Pasturas','Potrero 3',50,0]].map(([f,c,l,lote,q,r])=>({id:uid(),f,c:C[c].id,l:by(l),lote,q,r}));
-  return {L,C,T,P:{precios:{'Peso':1,'Dólar':1450,'Litro de gasoil':1600,'Quintal de trigo':20000,'Quintal de soja':30000,'Quintal de maíz':18000,'Kg de novillo':3500},fecha:'2026-11-27'},K:[{id:uid(),f:'2026-12-20',c:C[0].id,m:2000000,nota:'Transferencia'}],ejemplo:true};
+  return {L,C,T,P:{precios:{'Peso':1,'Dólar':1450,'Litro de gasoil':1600,'Quintal de trigo':20000,'Quintal de soja':30000,'Quintal de maíz':18000,'Kg de novillo':3500,'Kg de ternero':4200},fecha:'2026-11-27'},K:[{id:uid(),f:'2026-12-20',c:C[0].id,m:2000000,nota:'Transferencia'}],ejemplo:true};
 }
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S&&window.claude?.hot?.data?.L)S=window.claude.hot.data;
 if(!S)S=seed();
 window.claude?.hot?.snapshot?.(()=>S);
-let instalable=null;const standalone=!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+let instalable=null,ocultarBanner=false;const standalone=!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 let view='inicio',sel=null,form={c:'',l:'',q:'',r:'',lote:'',f:today(),nuevo:''},last=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -137,7 +139,9 @@ function header(){
 function inicio(){
   const list=S.C.map(c=>({c,x:tot(c.id)})).sort((a,b)=>b.x.p-a.x.p);
   const recent=[...S.T].sort((a,b)=>b.f.localeCompare(a.f)).slice(0,5);
-  return `<h2>Quién te debe</h2>${list.length?list.map(({c,x})=>`<div class="row" role="button" tabindex="0" data-cli="${c.id}"><div class="grow"><div class="t">${esc(c.n)}</div><div class="s">${(n=>n+(n===1?' trabajo':' trabajos'))(S.T.filter(t=>t.c===c.id).length)}</div></div><div class="num ${x.p>0?'due':'ok'}">${x.p>0?money(x.p):'Al día'}</div></div>`).join(''):`<div class="empty">Todavía no hay clientes. Cargá tu primer trabajo.</div>`}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const banner=standalone||ocultarBanner?'':instalable?`<div class="install"><div><b>Instalá la libreta en tu celular</b><div class="note">Queda el ícono en la pantalla y funciona sin señal.</div></div><button class="primary" id="inst">Instalar</button><button class="link" id="nobanner">Ahora no</button></div>`:ios?`<div class="install"><div><b>Instalá la libreta en tu iPhone</b><div class="note">Tocá el botón Compartir (el cuadrado con la flecha) y después "Agregar a inicio".</div></div><button class="link" id="nobanner">Entendido</button></div>`:'';
+  return banner+`<h2>Quién te debe</h2>${list.length?list.map(({c,x})=>`<div class="row" role="button" tabindex="0" data-cli="${c.id}"><div class="grow"><div class="t">${esc(c.n)}</div><div class="s">${(n=>n+(n===1?' trabajo':' trabajos'))(S.T.filter(t=>t.c===c.id).length)}</div></div><div class="num ${x.p>0?'due':'ok'}">${x.p>0?money(x.p):'Al día'}</div></div>`).join(''):`<div class="empty">Todavía no hay clientes. Cargá tu primer trabajo.</div>`}
   <h2>Últimos trabajos</h2>${recent.map(rowT).join('')||'<div class="empty">Sin trabajos cargados.</div>'}
   ${S.ejemplo?`<p class="note">Los clientes, trabajos y precios son de ejemplo. Para empezar con tu libreta vacía, andá a Precios y tocá "Empezar de cero".</p>`:''}`;
 }
@@ -165,15 +169,25 @@ function clientes(){
   return `<h2>Clientes</h2>${S.C.map(c=>{const x=tot(c.id);return `<div class="row" role="button" tabindex="0" data-cli="${c.id}"><div class="grow"><div class="t">${esc(c.n)}</div><div class="s">Trabajado ${money(x.tr)} · Cobrado ${money(x.co)}</div></div><div class="num ${x.p>0?'due':'ok'}">${x.p>0?money(x.p):'Al día'}</div></div>`}).join('')||'<div class="empty">Sin clientes todavía.</div>'}
   <label for="nc">Agregar cliente</label><div class="grid2"><input id="nc" placeholder="Nombre"><button id="addc">Agregar</button></div>`;
 }
+function detalle(t){
+  const l=lab(t.l);if(!l)return'';
+  const u=UNIT_SHORT[l.en],pr=S.P.precios[l.en]||0,uu=units(t);
+  if(l.t==='%')return `${qty(t.q)} ha × ${qty(t.r)} qq/ha × ${$(1)(l.v*100)}% = ${qty(uu)} ${u}${l.en==='Peso'?'':` × ${money(pr)} = ${money(pesos(t))}`}`;
+  if(l.en==='Peso')return `${qty(t.q)} × ${money(l.v)} por ${l.u} = ${money(pesos(t))}`;
+  return `${qty(t.q)} × ${qty(l.v)} ${u} por ${l.u} = ${qty(uu)} ${u} × ${money(pr)} = ${money(pesos(t))}`;
+}
 function mensaje(cid){
   const c=cli(cid),x=tot(cid);
   const tr=S.T.filter(t=>t.c===cid).sort((a,b)=>a.f.localeCompare(b.f));
   const ks=S.K.filter(k=>k.c===cid).sort((a,b)=>a.f.localeCompare(b.f));
   let m=`Hola ${c.n}, te paso el detalle de los trabajos:\n`;
-  tr.forEach(t=>{const l=lab(t.l);if(l)m+=`• ${fdate(t.f)} · ${t.lote||'-'} · ${l.n}: ${qty(t.q)} ${l.u} → ${qty(units(t))} ${UNIT_SHORT[l.en]} (${money(pesos(t))})\n`});
+  tr.forEach(t=>{const l=lab(t.l);if(l)m+=`\n• ${fdate(t.f)} · ${t.lote||'-'} · ${l.n}\n   ${detalle(t)}\n`});
   m+=`\nTotal trabajado: ${money(x.tr)}\n`;
   if(ks.length){m+=`Pagos recibidos:\n`;ks.forEach(k=>m+=`• ${fdate(k.f)}: ${money(k.m)}\n`)}
-  m+=`\n*Saldo pendiente: ${money(x.p)}*\n(Valores al ${fdate(S.P.fecha)}, gasoil a ${money(S.P.precios['Litro de gasoil'])} el litro)\nGracias!`;
+  m+=`\n*Saldo pendiente: ${money(x.p)}*\n`;
+  const usadas=[...new Set(tr.map(t=>lab(t.l)?.en).filter(u=>u&&u!=='Peso'))];
+  if(usadas.length)m+=`(Precios al ${fdate(S.P.fecha)}: ${usadas.map(u=>`${u.toLowerCase()} ${money(S.P.precios[u]||0)}`).join(' · ')})\n`;
+  m+=`Gracias!`;
   return m;
 }
 function cliente(){
@@ -239,6 +253,7 @@ main.addEventListener('click',e=>{
   if(t.id==='addk'){const m=num(document.getElementById('km').value);if(!(m>0)){toast('Poné el monto cobrado');return}S.K.push({id:uid(),f:document.getElementById('kf').value||today(),c:sel,m,nota:''});save();render();toast('Cobro anotado');return}
   if(t.id==='copy'){const m=mensaje(sel);navigator.clipboard?.writeText(m).then(()=>toast('Mensaje copiado'),()=>toast('No se pudo copiar: mantené apretado el mensaje'));return}
   if(t.id==='addl'){S.L.push({id:uid(),n:'Labor nueva',u:'ha',t:'u',v:0,en:'Litro de gasoil'});save();render();return}
+  if(t.id==='nobanner'){ocultarBanner=true;render();return}
   if(t.id==='bk'){
     const fecha=today();S.ultimaCopia=fecha;save();
     const data=JSON.stringify({app:'libreta-contratista',version:1,fecha,datos:S});
@@ -269,7 +284,7 @@ main.addEventListener('change',e=>{
   if(el.id==='tel'){render();return}
   if(el.dataset.lf==='en'||el.dataset.lf==='v'){render()}
 });
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalable=e;if(view==='ajustes')render()});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalable=e;if(view==='ajustes'||view==='inicio')render()});
 window.addEventListener('online',header);window.addEventListener('offline',header);
 window.addEventListener('appinstalled',()=>{instalable=null;toast('App instalada')});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
