@@ -255,7 +255,7 @@ function gprev(){
 function gastoForm(){
   return `<h2>Cargar gasto</h2><p class="note">Anotá lo que gastás y en Números ves cuánto te queda de verdad.</p>
   <label>¿Qué gastaste?</label><div class="chips">${TIPOS.map(x=>`<button class="chip" data-gtipo="${x}" aria-pressed="${gf.tipo===x}">${x}<small>${GDESC[x]}</small></button>`).join('')}</div>
-  ${gf.tipo==='Gasoil'?`<div class="grid2"><div><label for="gl">Litros</label><div class="unit"><input id="gl" inputmode="decimal" value="${esc(gf.lt)}" placeholder="0"><span>litros</span></div></div><div><label for="gp">Precio por litro</label><div class="unit"><input id="gp" inputmode="decimal" value="${esc(gf.pl===''?S.P.precios['Litro de gasoil']:gf.pl)}"><span>$</span></div></div></div>`
+  ${gf.tipo==='Gasoil'?`<div class="grid2"><div><label for="gl">Litros</label><div class="unit"><input id="gl" inputmode="decimal" value="${esc(gf.lt)}" placeholder="0"><span>litros</span></div></div><div><label for="gp">Precio por litro</label><div class="unit"><input id="gp" inputmode="decimal" value="${esc(gf.pl===''?coma(S.P.precios['Litro de gasoil']):gf.pl)}"><span>$</span></div></div></div>`
   :`<label for="gm">¿Cuánto gastaste?</label><input id="gm" inputmode="decimal" value="${esc(gf.m)}" placeholder="Monto"><div class="seg2" role="group" style="margin-top:8px"><button data-gmon="ARS" aria-pressed="${gf.mon!=='USD'}">$ Pesos</button><button data-gmon="USD" aria-pressed="${gf.mon==='USD'}">US$ Dólares</button></div>`}
   <label for="gq">¿Para qué máquina?</label><select id="gq"><option value="">General (no es de una máquina)</option>${S.M.map(m=>`<option value="${m.id}" ${gf.maq===m.id?'selected':''}>${esc(m.n)}</option>`).join('')}</select>
   <div class="grid2"><div><label for="gfe">Fecha</label><input id="gfe" type="date" value="${gf.f}"></div><div><label for="gn">Detalle</label><input id="gn" value="${esc(gf.nota)}" placeholder="Ej: filtros"></div></div>
@@ -375,7 +375,7 @@ function laborV(){
   <label for="ln">Nombre de la labor</label><input id="ln" data-lf="n" data-id="${l.id}" value="${esc(l.n)}">
   <label for="lt">¿Cómo la cobrás?</label><select id="lt" data-lf="t" data-id="${l.id}"><option value="u" ${pct?'':'selected'}>Por unidad (ha, rollo, metro…)</option><option value="%" ${pct?'selected':''}>Porcentaje del rinde (cosecha)</option></select>
   ${pct?'':`<label for="lu">¿Cómo se mide el trabajo?</label><input id="lu" data-lf="u" data-id="${l.id}" value="${esc(l.u)}" placeholder="ha, rollo, metro, hora…">`}
-  <label for="lv">${pct?'¿Qué porcentaje del rinde cobrás?':`¿Cuánto cobrás por cada ${esc(l.u||'unidad')}?`}</label><div class="unit"><input id="lv" data-lf="v" data-id="${l.id}" inputmode="decimal" value="${pct?+(l.v*100).toFixed(2):l.v}"><span>${pct?'%':''}</span></div>
+  <label for="lv">${pct?'¿Qué porcentaje del rinde cobrás?':`¿Cuánto cobrás por cada ${esc(l.u||'unidad')}?`}</label><div class="unit"><input id="lv" data-lf="v" data-id="${l.id}" inputmode="decimal" value="${coma(pct?+(l.v*100).toFixed(2):l.v)}"><span>${pct?'%':''}</span></div>
   <label for="le">¿En qué cobrás?</label><select id="le" data-lf="en" data-id="${l.id}">${UNITS.map(u=>`<option ${l.en===u?'selected':''}>${u}</option>`).join('')}</select>
   <label for="lm">¿Con qué máquina la hacés normalmente?</label><select id="lm" data-lf="maq" data-id="${l.id}"><option value="">Ninguna en especial</option>${S.M.map(m=>`<option value="${m.id}" ${l.maq===m.id?'selected':''}>${esc(m.n)}</option>`).join('')}</select>
   <p class="note">Viene elegida al cargar el trabajo; si ese día usaste otra, la cambiás ahí.</p>
@@ -394,7 +394,7 @@ function ajustes(){
 }
 function precios(){
   return `<button class="link" data-go="ajustes">← Precios y ajustes</button><h2>Precios del día</h2><p class="note">Actualizalos cuando cambien: todas las deudas se recalculan solas.</p>
-  <div class="scroll"><table class="tbl">${UNITS.filter(u=>u!=='Peso').map(u=>`<tr><td>${u}</td><td style="width:44%"><div class="unit"><input data-precio="${u}" inputmode="decimal" value="${S.P.precios[u]??''}" aria-label="${u}"><span>$</span></div></td></tr>`).join('')}</table></div>
+  <div class="scroll"><table class="tbl">${UNITS.filter(u=>u!=='Peso').map(u=>`<tr><td>${u}</td><td style="width:44%"><div class="unit"><input data-precio="${u}" inputmode="decimal" value="${coma(S.P.precios[u]??'')}" aria-label="${u}"><span>$</span></div></td></tr>`).join('')}</table></div>
   <label for="pf">Actualizados el</label><input id="pf" type="date" value="${S.P.fecha}">
   <button class="primary" data-go="ajustes" style="margin-top:16px">Listo</button>`;
 }
@@ -451,7 +451,7 @@ function maquinas(){
   <div class="estado ${st?st.due?'mal':st.aviso?'cerca':'bien':'nada'}">${st?`${st.due?'⚠ ':st.aviso?'':'✓ '}${st.txt}`:'Sin motor: no lleva service'}</div>
   <div class="note" style="margin-top:10px">En la ${nom}</div>
   <div class="mini3"><div><span>Trabajó</span><b>${fa(ing)}</b></div><div><span>Gastó</span><b>${fa(gas)}</b></div><div><span>Dejó</span><b class="${ing-gas<0?'neg':'ok'}">${fa(ing-gas)}</b></div></div>
-  <div class="grid2"><div><label for="mh${m.id}">Horas de motor hoy</label><input id="mh${m.id}" data-mh="${m.id}" inputmode="numeric" value="${m.hs||''}" placeholder="0"></div><div><label for="mc${m.id}">Service cada</label><div class="unit"><input id="mc${m.id}" data-mc="${m.id}" inputmode="numeric" value="${m.cada||''}" placeholder="—" style="padding-right:64px"><span>horas</span></div></div></div>
+  <div class="grid2"><div><label for="mh${m.id}">Horas de motor hoy</label><input id="mh${m.id}" data-mh="${m.id}" inputmode="numeric" value="${coma(m.hs||'')}" placeholder="0"></div><div><label for="mc${m.id}">Service cada</label><div class="unit"><input id="mc${m.id}" data-mc="${m.id}" inputmode="numeric" value="${m.cada||''}" placeholder="—" style="padding-right:64px"><span>horas</span></div></div></div>
   ${m.cada>0?`<p class="note">Último service: a las ${qty(m.serv||0)} horas${m.servF?' (el '+fdate(m.servF)+')':''}.</p><button data-serv="${m.id}" style="width:100%">✓ Hice el service ahora</button>`:''}
   <button class="del" data-delm="${m.id}" style="margin-top:4px">Borrar máquina</button></section>`}).join('')||'<div class="empty" style="margin-top:8px">Todavía no cargaste máquinas. Agregá la primera abajo.</div>'}
   <section class="sec"><div class="sech"><h2>Agregar máquina</h2></div><p class="note" style="margin:0 0 8px">Ponele tipo y marca para distinguirla: "Cosechadora Case", "Tractor John Deere 6130".</p><div class="grid2" style="margin-bottom:8px"><input id="nm" placeholder="Ej: Cosechadora Case" aria-label="Nombre de la máquina"><button id="addm">Agregar</button></div></section>
@@ -467,7 +467,9 @@ function toast(msg,undo){const t=document.getElementById('toast');t.innerHTML='<
 const go=v=>{if(v==='maquinas'&&view!=='maquinas')atras=['numeros','inicio'].includes(view)?view:'ajustes';view=v;reciboK=null;abiertoT=null;abiertoP=null;render();window.scrollTo(0,0)};
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(form.id||form.pend)form=newForm();go(b.dataset.v)});
 function clienteForm(){let c=form.c;if(c==='__nuevo'){const n=form.nuevo.trim();if(!n){toast('Escribí el nombre del cliente');return null}const nc={id:uid(),n,tel:''};S.C.push(nc);c=nc.id;form.c=c}if(!c){toast('Elegí el cliente');return null}return c}
-const num=s=>{s=String(s).trim().replace(/\./g,'').replace(',','.').replace('%','');return parseFloat(s)};
+// Lee números escritos a mano: "1.500" y "1.500,5" (miles con punto) o "1,5" y "1.5" (decimal con coma o punto).
+const num=s=>{s=String(s??'').trim().replace('%','').replace(/\s/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^[1-9]\d{0,2}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s)};
+const coma=v=>v===''||v==null?'':String(v).replace('.',',');
 main.addEventListener('click',e=>{
   const t=e.target.closest('[data-pag],[data-despag],[data-fmon],[data-cli],[data-editl],[data-edt],[data-lab],[data-go],[data-delt],[data-delk],[data-dell],button,a,[data-tt],[data-pp]');if(!t||t.tagName==='A')return;
   if(t.dataset.tt){abiertoT=abiertoT===t.dataset.tt?null:t.dataset.tt;render();return}
@@ -481,7 +483,7 @@ main.addEventListener('click',e=>{
   if(t.dataset.per){per=t.dataset.per;render();return}
   if(t.dataset.camp){campA=Math.min(campHoy(),Math.max(campMin(),(campA??campHoy())+(+t.dataset.camp)));render();return}
   if(t.dataset.dmon){dmon=t.dataset.dmon;render();return}
-  if(t.dataset.hecho){const p=S.Pd.find(y=>y.id===t.dataset.hecho);if(!p)return;form={...newForm(),c:p.c,l:p.l,lote:p.lote||'',q:p.q?String(p.q).replace('.',','):'',f:today(),pend:p.id,mon:monDef(lab(p.l)),maq:lab(p.l)?.maq||''};go('cargar');return}
+  if(t.dataset.hecho){const p=S.Pd.find(y=>y.id===t.dataset.hecho);if(!p)return;form={...newForm(),c:p.c,l:lab(p.l)?p.l:'',lote:p.lote||'',q:p.q?String(p.q).replace('.',','):'',f:today(),pend:p.id,mon:monDef(lab(p.l)),maq:lab(p.l)?.maq||''};go('cargar');return}
   if(t.dataset.delp){const i=S.Pd.findIndex(x=>x.id===t.dataset.delp);const [r]=S.Pd.splice(i,1);save();render();toast('Borrado de la lista',()=>S.Pd.splice(i,0,r));return}
   if(t.dataset.delg){const i=S.G.findIndex(x=>x.id===t.dataset.delg);const [r]=S.G.splice(i,1);save();render();toast('Gasto borrado',()=>S.G.splice(i,0,r));return}
   if(t.dataset.delm){const i=S.M.findIndex(x=>x.id===t.dataset.delm);const [r]=S.M.splice(i,1);save();render();toast('Máquina borrada',()=>S.M.splice(i,0,r));return}
@@ -509,12 +511,12 @@ main.addEventListener('click',e=>{
   if(t.dataset.lab){form.l=t.dataset.lab;if(!form.monTocado)form.mon=monDef(lab(form.l));if(!form.maqTocado)form.maq=lab(form.l)?.maq||'';render();document.getElementById('fq')?.focus();return}
   if(t.dataset.delt){const i=S.T.findIndex(x=>x.id===t.dataset.delt);const [r]=S.T.splice(i,1);save();render();toast('Trabajo borrado',()=>S.T.splice(i,0,r));return}
   if(t.dataset.delk){const i=S.K.findIndex(x=>x.id===t.dataset.delk);const [r]=S.K.splice(i,1);save();render();toast('Cobro borrado',()=>S.K.splice(i,0,r));return}
-  if(t.dataset.dell){if(S.T.some(x=>x.l===t.dataset.dell)){toast('Esa labor tiene trabajos cargados: no se puede borrar');return}const i=S.L.findIndex(x=>x.id===t.dataset.dell);const [r]=S.L.splice(i,1);save();if(view==='labor')view='tarifas';render();toast('Labor borrada',()=>S.L.splice(i,0,r));return}
+  if(t.dataset.dell){if(S.T.some(x=>x.l===t.dataset.dell)){toast('Esa labor tiene trabajos cargados: no se puede borrar');return}if(S.Pd.some(x=>x.l===t.dataset.dell)){toast('Esa labor está en Para hacer: borrala de la lista primero');return}const i=S.L.findIndex(x=>x.id===t.dataset.dell);const [r]=S.L.splice(i,1);save();if(view==='labor')view='tarifas';render();toast('Labor borrada',()=>S.L.splice(i,0,r));return}
   if(t.id==='guardar'){
     const c=clienteForm();if(!c)return;
     if(!form.l){toast('Elegí la labor');return}
     const q=num(form.q);if(!(q>0)){toast('Poné la cantidad');return}
-    const l=lab(form.l);const r=l.t==='%'?num(form.r):0;if(l.t==='%'&&!(r>0)){toast('Poné el rinde en qq/ha');return}
+    const l=lab(form.l);if(!l){toast('Elegí la labor');return}const r=l.t==='%'?num(form.r):0;if(l.t==='%'&&!(r>0)){toast('Poné el rinde en qq/ha');return}
     const datos={f:form.f||today(),c,l:form.l,lote:form.lote.trim(),q,r,mon:form.mon,maq:form.maq||''};const ed=form.id&&S.T.find(y=>y.id===form.id);
     if(ed)Object.assign(ed,datos);else S.T.push({id:uid(),...datos});
     if(form.pend){const i=S.Pd.findIndex(p=>p.id===form.pend);if(i>=0)S.Pd.splice(i,1)}save();
