@@ -168,7 +168,18 @@ migrar(S);
 window.claude?.hot?.snapshot?.(()=>S);
 let instalable=null,ocultarBanner=false,ocultarCopia=false,selL=null;const standalone=!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 let view='inicio',sel=null,form=newForm(),last=null,gf=newGasto(),per='campana',dmon='ARS',reciboK=null,campA=null,ctab='cuenta',verMsg=false,abiertoT=null,abiertoP=null,verTodosP=false,atras='ajustes';
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const idsDe=()=>[...S.C,...S.T,...S.K,...S.G,...S.Pd].map(x=>x.id);
+let ejIds=S.ejemplo?new Set(idsDe()):null,preguntando=false;
+const marcarEj=()=>{ejIds=S.ejemplo?new Set(idsDe()):null};
+// La primera vez que carga algo propio sobre los datos de ejemplo, pregunta si borrar el ejemplo.
+function preguntarEjemplo(){
+  preguntando=false;if(!S.ejemplo||!ejIds||!idsDe().some(id=>!ejIds.has(id)))return;
+  const ok=confirm('¡Cargaste tu primer dato!\n\nLa libreta todavía tiene los clientes, trabajos, cobros y gastos de ejemplo.\n\nAceptar: borro el ejemplo y dejo solo lo tuyo (tus labores, precios y máquinas quedan).\nCancelar: dejo todo como está.');
+  if(ok){const fuera=x=>!ejIds.has(x.id);S.T=S.T.filter(fuera);S.K=S.K.filter(fuera);S.G=S.G.filter(fuera);S.Pd=S.Pd.filter(fuera);
+    S.C=S.C.filter(c=>fuera(c)||S.T.some(t=>t.c===c.id)||S.K.some(k=>k.c===c.id)||S.Pd.some(p=>p.c===c.id))}
+  S.ejemplo=false;ejIds=null;save();render();if(ok)toast('Listo: quedó solo lo tuyo');
+}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(S.ejemplo&&ejIds&&!preguntando&&idsDe().some(id=>!ejIds.has(id))){preguntando=true;setTimeout(preguntarEjemplo,300)}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=n=>new Intl.NumberFormat('es-AR',{maximumFractionDigits:n}).format;
 const fx=()=>S.P.precios['Dólar']||1;
@@ -538,7 +549,7 @@ main.addEventListener('click',e=>{
   if(t.id==='rs'){document.getElementById('rsf').click();return}
   if(t.id==='inst'&&instalable){instalable.prompt();instalable.userChoice.finally(()=>{instalable=null;render()});return}
   if(t.id==='cero'){const old=JSON.stringify(S);S.C=[];S.T=[];S.K=[];S.G=[];S.Pd=[];S.ejemplo=false;save();render();toast('Libreta vacía',()=>{S=JSON.parse(old)});return}
-  if(t.id==='ejemplo'){const old=JSON.stringify(S);S=seed();save();render();toast('Volviste al ejemplo',()=>{S=JSON.parse(old)});return}
+  if(t.id==='ejemplo'){const old=JSON.stringify(S);S=seed();marcarEj();save();render();toast('Volviste al ejemplo',()=>{S=JSON.parse(old)});return}
 });
 main.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.dataset.tt||e.target.dataset.pp){e.target.click();return}if(e.target.dataset.cli){sel=e.target.dataset.cli;go('cliente')}else if(e.target.dataset.editl){selL=e.target.dataset.editl;go('labor')}});
 main.addEventListener('input',e=>{
@@ -557,7 +568,7 @@ main.addEventListener('input',e=>{
 });
 main.addEventListener('change',e=>{
   const el=e.target;
-  if(el.id==='rsf'&&el.files[0]){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);const d=j.datos||j;if(!d.L||!d.C||!d.T)throw 0;const old=JSON.stringify(S);S=migrar(d);save();render();toast('Copia recuperada',()=>{S=JSON.parse(old)})}catch(_){toast('Ese archivo no es una copia de la libreta')}};r.readAsText(el.files[0]);return}
+  if(el.id==='rsf'&&el.files[0]){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);const d=j.datos||j;if(!d.L||!d.C||!d.T)throw 0;const old=JSON.stringify(S);S=migrar(d);marcarEj();save();render();toast('Copia recuperada',()=>{S=JSON.parse(old)})}catch(_){toast('Ese archivo no es una copia de la libreta')}};r.readAsText(el.files[0]);return}
   if(el.id==='fc'){form.c=el.value;render();return}
   if(el.dataset.mh||el.dataset.mc){render();return}
   if(el.id==='tel'){render();return}
