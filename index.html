@@ -406,7 +406,7 @@ function ajustes(){
 function precios(){
   return `<button class="link" data-go="ajustes">← Precios y ajustes</button><h2>Precios del día</h2><p class="note">Actualizalos cuando cambien: todas las deudas se recalculan solas.</p>
   <div class="scroll"><table class="tbl">${UNITS.filter(u=>u!=='Peso').map(u=>`<tr><td>${u}</td><td style="width:44%"><div class="unit"><input data-precio="${u}" inputmode="decimal" value="${coma(S.P.precios[u]??'')}" aria-label="${u}"><span>$</span></div></td></tr>`).join('')}</table></div>
-  <label for="pf">Actualizados el</label><input id="pf" type="date" value="${S.P.fecha}">
+  <label for="pf">Actualizados el</label><input id="pf" type="date" value="${S.P.fecha}"><p class="note" style="margin-top:4px">Se pone sola en el día de hoy cuando cambiás un precio.</p>
   <button class="primary" data-go="ajustes" style="margin-top:16px">Listo</button>`;
 }
 function tarifas(){
@@ -562,7 +562,7 @@ main.addEventListener('input',e=>{
   if(el.dataset.mn){const m=maqN(el.dataset.mn);if(m&&el.value.trim()){m.n=el.value.trim();save();const h=el.closest('.mq')?.querySelector('h2');if(h)h.textContent=m.n}return}
   if(el.dataset.mh||el.dataset.mc){const m=maqN(el.dataset.mh||el.dataset.mc);const v=num(el.value);if(el.dataset.mh)m.hs=v>=0?v:0;else m.cada=v>0?v:0;save();return}
   if(el.id==='tel'){cli(sel).tel=el.value;save();return}
-  if(el.dataset.precio){const v=num(el.value);if(v>=0){S.P.precios[el.dataset.precio]=v;save();header()}return}
+  if(el.dataset.precio){const v=num(el.value);if(v>=0){S.P.precios[el.dataset.precio]=v;S.P.fecha=today();const pf=document.getElementById('pf');if(pf)pf.value=S.P.fecha;save();header()}return}
   if(el.id==='pf'){S.P.fecha=el.value||today();save();header();return}
   if(el.dataset.lf&&el.dataset.lf!=='t'&&el.dataset.lf!=='en'){const l=lab(el.dataset.id);const f=el.dataset.lf;if(f==='v'){const v=num(el.value);if(v>=0)l.v=l.t==='%'?v/100:v}else l[f]=el.value;save();header();const x=document.getElementById('lx');if(x)x.innerHTML=`<div class="t">${esc(frase(l))}</div><div class="note">${esc(ejemplo(l))}</div>`;if(f==='u'){const lb=document.querySelector('label[for=lv]');if(lb&&l.t!=='%')lb.textContent='¿Cuánto cobrás por cada '+(l.u||'unidad')+'?'}}
 });
