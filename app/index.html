@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!--
+  Libreta del contratista
+  © 2026 Justo Simaro. Todos los derechos reservados.
+  La libreta se mudó a https://libretadelcontratista.com.ar
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Libreta del contratista · Nos mudamos</title>
+<link rel="canonical" href="https://libretadelcontratista.com.ar/">
+<style>body{margin:0;font:18px/1.5 system-ui,sans-serif;color:#14201a;background:#f6f3ea;display:grid;place-items:center;min-height:100vh;text-align:center;padding:20px;box-sizing:border-box}h1{font-size:1.5em;margin:0 0 .4em}a{display:inline-block;margin-top:14px;padding:14px 22px;border-radius:12px;background:#1f4d2b;color:#fff;text-decoration:none;font-weight:700}small{display:block;margin-top:18px;color:#5b665f;max-width:420px}</style>
+</head>
+<body>
+<div>
+<h1>La libreta se mudó</h1>
+<p>Ahora está en <b>libretadelcontratista.com.ar</b></p>
+<a id="ir" href="https://libretadelcontratista.com.ar/app/" target="_blank" rel="noopener">Abrir la libreta</a>
+<small id="nota">Si la tenías instalada en el celular, abrila con este botón y volvé a agregarla a la pantalla de inicio desde la dirección nueva. Después podés borrar el ícono viejo.</small>
+</div>
+<script>
+(function(){
+  var D='https://libretadelcontratista.com.ar';
+  var p=location.pathname,extra='';
+  if(/^\/app/i.test(p)){
+    p='/app/';
+    // Lleva lo anotado a la dirección nueva, dentro del mismo link.
+    try{var d=localStorage.getItem('libreta-contratista-v1');if(d&&d.length<1500000&&JSON.parse(d))extra='#traer='+encodeURIComponent(d)}catch(e){}
+  }else if(p==='/index.html'){p='/'}
+  var url=D+p+location.search+extra;
+  document.getElementById('ir').href=url;
+  try{if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(e){}
+  try{if(window.caches)caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})})}catch(e){}
+  var instalada=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  if(!instalada){document.getElementById('ir').removeAttribute('target');location.replace(url)}
+})();
+</script>
+</body>
+</html>
